@@ -59,13 +59,14 @@ function renderCase(){
  <section><div class="stepper" aria-label="Progression">${dims.map((d,i)=>`<div class="step ${i===state.step?"active":i<state.step?"past":""}" ${i===state.step?'aria-current="step"':""}>${d}</div>`).join("")}</div><div class="question-card"><div class="eyebrow">${s.label}</div><h2 id="question">${s.q}</h2><p class="instruction">${s.multi?"Plusieurs réponses attendues. Sélectionnez toutes les actions appropriées.":"Une seule réponse attendue."} ${state.step===0?"Ouvrez les indices du dossier pour vous aider.":""}</p>
  <fieldset aria-labelledby="question" ${state.revealed?"disabled":""}>${optionOrder(s.options.length).map(i=>{
   const sel=state.selected.includes(i),right=s.correct.includes(i);
-  return `<label class="option ${state.revealed?(right?"right":sel?"wrong":""):""}"><input type="${s.multi?"checkbox":"radio"}" name="answer" value="${i}" ${sel?"checked":""}><span>${s.options[i]}${state.revealed&&(right||sel)?`<span class="option-mark">${right?(sel?"Attendu · sélectionné":"Attendu · non sélectionné"):"Non retenu · sélectionné"}</span>`:""}</span></label>`;
+  const criticalOption=state.revealed&&(sel?s.criticalSelections?.includes(i):s.criticalOmissions?.includes(i));
+  return `<label class="option ${state.revealed?(right?"right":sel?"wrong":""):""}"><input type="${s.multi?"checkbox":"radio"}" name="answer" value="${i}" ${sel?"checked":""}><span>${s.options[i]}${state.revealed&&(right||sel)?`<span class="option-mark">${right?(sel?"Attendu · sélectionné":"Attendu · non sélectionné"):"Non retenu · sélectionné"}${criticalOption?" · erreur critique":""}</span>`:""}</span></label>`;
  }).join("")}</fieldset>
- ${state.revealed?`<section class="feedback ${a.ok?"":"error"}" role="status"><h3>${a.ok?"Décision adaptée":s.critical?"Point de sécurité critique à revoir":"Décision à réévaluer"}</h3><p>${a.ok?s.good:s.bad}</p><p class="explanation">${s.explanation}</p>${sourceLinks(s.sources)}</section>`:""}
+ ${state.revealed?`<section class="feedback ${a.ok?"":"error"}" role="status"><h3>${a.ok?"Décision adaptée":a.critical?"Point de sécurité critique à revoir":"Décision à réévaluer"}</h3><p>${a.ok?s.good:s.bad}</p><p class="explanation">${s.explanation}</p>${sourceLinks(s.sources)}</section>`:""}
  <div class="actions"><small>${state.revealed?`${a.ok?"1":"0"} / 1 point pédagogique`:"Votre choix n’est évalué qu’à la validation."}</small><button class="primary" id="${state.revealed?"next":"validate"}" ${!state.revealed&&!state.selected.length?"disabled":""}>${state.revealed?(state.step===3?"Voir le débriefing":"Poursuivre la prise en charge"):"Valider ma décision"} →</button></div></div><div class="score-line">Aucune probabilité d’infection simulée. Les conséquences sont pédagogiques, pas prédictives.</div></section></div>`;
 }
 function reviewRows(c,answers){
- return c.steps.map((s,i)=>{const a=answers[i];return `<article class="review-row"><div><h3>${s.dim} · ${s.label}</h3><span class="tag ${a.ok?"":"warn"}">${a.ok?"Adapté":s.critical?"Point critique à revoir":"À revoir"}</span></div><p>${s.takeaway}</p><details><summary>Revoir ma réponse et l’explication +</summary><p><strong>Votre réponse :</strong> ${a.selected.map(j=>s.options[j]).join(" ")}</p><p><strong>Réponse attendue :</strong> ${s.correct.map(j=>s.options[j]).join(" ")}</p><p>${s.explanation}</p>${sourceLinks(s.sources)}</details></article>`}).join("");
+ return c.steps.map((s,i)=>{const a=answers[i];return `<article class="review-row"><div><h3>${s.dim} · ${s.label}</h3><span class="tag ${a.ok?"":"warn"}">${a.ok?"Adapté":a.critical?"Point critique à revoir":"À revoir"}</span></div><p>${s.takeaway}</p><details><summary>Revoir ma réponse et l’explication +</summary><p><strong>Votre réponse :</strong> ${a.selected.map(j=>s.options[j]).join(" ")}</p><p><strong>Réponse attendue :</strong> ${s.correct.map(j=>s.options[j]).join(" ")}</p><p>${s.explanation}</p>${sourceLinks(s.sources)}</details></article>`}).join("");
 }
 function renderCaseResult(){
  const c=CASES[state.caseIndex],answers=state.runs[state.caseIndex],score=answers.filter(a=>a.ok).length,critical=answers.filter(a=>a.critical).length;
@@ -106,9 +107,12 @@ function render(){
  main.querySelector("#validate")?.addEventListener("click",()=>{
   if(state.revealed||!state.selected.length)return;
   const s=current(),ok=state.selected.length===s.correct.length&&state.selected.every(v=>s.correct.includes(v));
-  state.answers[state.caseIndex][state.step]={selected:[...state.selected],ok,critical:!ok&&s.critical};
+  const critical=!ok&&Boolean(s.critical
+   ||s.criticalSelections?.some(i=>state.selected.includes(i))
+   ||s.criticalOmissions?.some(i=>!state.selected.includes(i)));
+  state.answers[state.caseIndex][state.step]={selected:[...state.selected],ok,critical};
   trackTeaching(ok?"décision adaptée":"décision à revoir");
-  if(!ok&&s.critical)trackTeaching("erreur critique");
+  if(critical)trackTeaching("erreur critique");
   state.revealed=true;render();main.querySelector(".feedback").scrollIntoView({block:"nearest"});main.querySelector("#next").focus({preventScroll:true});
  });
  main.querySelector("#next")?.addEventListener("click",()=>{

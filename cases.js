@@ -15,6 +15,7 @@ const SOURCES = {
   malaria: {name:"INRS · EFICATT Paludisme",url:"https://www.inrs.fr/dam/eficatt/FicheEficatt/EFICATT_Paludisme-2.pdf",desc:"Transmission, signes de gravité et diagnostic sanguin urgent : résultat dans les deux heures, sans attendre un pic fébrile. Consulté le 30 septembre 2026."}
 };
 // Les indices corrects sont réordonnés à l’affichage. Le score est pédagogique, non validant.
+// criticalSelections et criticalOmissions utilisent les indices du tableau options.
 const CASES = [
 {
  id:"epc",code:"01",time:"18:40",location:"Accueil des urgences",title:"Le détail dans le dossier",
@@ -45,7 +46,7 @@ const CASES = [
    good:"Vous interrompez la chaîne de transmission entre le soin et le poste informatique.",
    bad:"L’ordinateur peut devenir un relais de transmission. La séquence est interrompue pour retirer les gants et réaliser l’hygiène des mains.",
    takeaway:"Retirer les gants au bon moment, puis réaliser l’hygiène des mains.",sources:["ps"]},
-  {dim:"Coordination",label:"Passage de relais",q:"Le dépistage est positif à une EPC, sans infection documentée. Le patient doit être hospitalisé. Quelle transmission retenez-vous ?",multi:false,correct:[0],critical:false,
+  {dim:"Coordination",label:"Passage de relais",q:"Le dépistage est positif à une EPC, sans infection documentée. Le patient doit être hospitalisé. Quelle transmission retenez-vous ?",multi:false,correct:[0],criticalSelections:[1],
    options:["Informer le patient et l’unité receveuse, tracer le portage et organiser les mesures avec le senior ; transmettre à l’EOH pour le suivi et le signalement à ses horaires de présence.","Transférer discrètement pour éviter de bloquer l’admission.","Traiter systématiquement le résultat par un antibiotique.","Refuser tout transfert jusqu’à trois prélèvements négatifs."],
    explanation:"Le portage doit être expliqué au patient et transmis oralement et par écrit aux professionnels concernés. Le senior prépare immédiatement le transfert et les mesures selon le protocole local, sans attendre la disponibilité de l’EOH. Celle-ci reprend l’évaluation de l’organisation et des contacts à ses horaires de présence ; le responsable du signalement réalise e-SIN après avis EOH. Le portage seul n’est pas une indication d’antibiothérapie.",
    good:"L’unité receveuse peut préparer l’accueil sans découverte tardive du statut.",
@@ -82,7 +83,7 @@ const CASES = [
    good:"Le prélèvement est organisé sans déplacer le risque vers les espaces communs.",
    bad:"Le lieu choisi exposerait d’autres personnes. Le recueil est réorganisé dans un environnement adapté.",
    takeaway:"Ne pas déplacer un prélèvement exposant vers un espace partagé.",sources:["resp","ps"]},
-  {dim:"Coordination",label:"Un examen à l’extérieur du service",q:"Une imagerie complémentaire est jugée indispensable. Quelle organisation choisissez-vous ?",multi:false,correct:[0],critical:false,
+  {dim:"Coordination",label:"Un examen à l’extérieur du service",q:"Une imagerie complémentaire est jugée indispensable. Quelle organisation choisissez-vous ?",multi:false,correct:[0],criticalSelections:[1,3],
    options:["Prévenir l’imagerie et le transport, organiser un circuit limitant les contacts et maintenir la protection adaptée.","Envoyer la patiente dans la file d’attente habituelle avec le bon d’examen.","Annuler tout examen, même indispensable.","Faire lever les précautions dès le premier examen direct négatif, sans réévaluation."],
    explanation:"Les sorties sont limitées au strict nécessaire, pas interdites quand un examen est indispensable. Les intervenants doivent connaître les mesures requises et anticiper le parcours. Une levée des précautions relève d’une décision médicale argumentée intégrant les résultats et le contexte, pas d’un automatisme sur un seul examen.",
    good:"L’examen utile reste accessible, avec un circuit et des équipes préparés.",
@@ -101,7 +102,7 @@ const CASES = [
   ["Contrôler le matériel","Plusieurs modèles de FFP2, une visière, des lunettes, des gants et des surblouses imperméables à manches longues sont disponibles."]
  ],
  steps:[
-  {dim:"Repérage",label:"Évaluer le contexte",q:"Quel raisonnement guide le choix des EPI ?",multi:false,correct:[0],critical:false,
+  {dim:"Repérage",label:"Évaluer le contexte",q:"Quel raisonnement guide le choix des EPI ?",multi:false,correct:[0],criticalSelections:[2],
    options:["Combiner le risque infectieux respiratoire, la proximité du geste et l’exposition aux sécrétions.","Choisir seulement selon le nom du geste, sans tenir compte du patient.","Attendre le résultat de PCR avant de choisir une protection.","Mettre tous les EPI disponibles sans analyser leur utilité."],
    explanation:"La SF2H fonde l’analyse sur l’agent, l’environnement et l’exposition : proximité, durée et type de soin. Ce cas concerne explicitement une infection respiratoire transmissible suspectée et un geste exposant. Il ne fixe pas une règle indifférenciée pour toutes les intubations.",
    good:"Vous reliez la protection au contexte clinique et à votre exposition réelle.",
@@ -329,7 +330,7 @@ const CASES = [
    good:"Vous évitez l’étiquette automatique sans perdre de vue une urgence potentiellement grave.",
    bad:"Ne pas retenir un REB n’équivaut pas à autoriser une sortie. Le senior organise sans délai le bilan de fièvre au retour.",
    takeaway:"Pas de critère REB ne signifie pas absence d’urgence.",sources:["reb","procedure","malaria"]},
-  {dim:"Protection",label:"Une protection proportionnée",q:"Dans le contexte évalué, quelles mesures maintenez-vous ?",multi:true,correct:[0,1,2],critical:false,
+  {dim:"Protection",label:"Une protection proportionnée",q:"Dans le contexte évalué, quelles mesures maintenez-vous ?",multi:true,correct:[0,1,2],criticalSelections:[4],criticalOmissions:[0,1],
    options:["Précautions standard pour les soins, avec hygiène des mains et prévention des accidents d’exposition au sang.","EPI adaptés au geste et au risque de contact avec le sang ou de projection lors des prélèvements.","Réévaluation des précautions si un nouvel élément clinique ou d’exposition apparaît.","Tenue FHV systématique sur le seul retour d’un pays tropical.","Aucune protection pour manipuler le sang puisqu’il ne s’agit pas d’un REB retenu."],
    explanation:"Le paludisme n’impose pas à lui seul des précautions Air ou une tenue FHV : sa transmission habituelle est vectorielle, et une transmission par le sang est possible. Les précautions standard restent donc essentielles, notamment lors des prélèvements. Si l’évaluation découvre un autre risque infectieux, les mesures sont adaptées à ce nouveau risque.",
    good:"La protection reste pertinente et les prélèvements ne sont pas inutilement retardés.",
